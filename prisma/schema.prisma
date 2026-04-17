@@ -1,0 +1,89 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model User {
+  id            String    @id @default(cuid())
+  name          String?
+  email         String    @unique
+  password      String
+  image         String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  workouts      Workout[]
+  goals         Goal[]
+  logs          Log[]
+  meals         Meal[]
+  height        Float?
+  weight        Float?
+}
+
+model Exercise {
+  id          String   @id @default(cuid())
+  name        String
+  description String
+  category    String
+  muscleGroup String?
+  instructions String?
+  imageUrl    String?
+  videoUrl    String?
+  logs        Log[]
+  workouts    Workout[] @relation("WorkoutExercises")
+}
+
+model Workout {
+  id          String     @id @default(cuid())
+  name        String
+  description String?
+  userId      String
+  user        User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  exercises   Exercise[] @relation("WorkoutExercises")
+  logs        Log[]
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+}
+
+model Log {
+  id          String   @id @default(cuid())
+  date        DateTime @default(now())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  workoutId   String?
+  workout     Workout? @relation(fields: [workoutId], references: [id])
+  exerciseId  String
+  exercise    Exercise @relation(fields: [exerciseId], references: [id])
+  sets        Int?
+  reps        Int?
+  weight      Float?
+  duration    Int?
+  calories    Float?
+}
+
+model Goal {
+  id          String   @id @default(cuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type        String
+  category    String
+  target      Float
+  current     Float    @default(0)
+  startDate   DateTime @default(now())
+  endDate     DateTime
+  isCompleted Boolean  @default(false)
+}
+
+model Meal {
+  id          String   @id @default(cuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name        String
+  calories    Int
+  protein     Float?
+  carbs       Float?
+  fat         Float?
+  date        DateTime @default(now())
+}
